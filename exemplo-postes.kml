@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Exemplo de rede</name>
+    <Folder>
+      <name>Projeto A</name>
+      <Folder>
+        <name>Postes existentes</name>
+        <Placemark>
+          <name>PE-001</name>
+          <Point><coordinates>-46.6333,-23.5505,0</coordinates></Point>
+        </Placemark>
+        <Placemark>
+          <name>PE-002</name>
+          <Point><coordinates>-46.6331,-23.5503,0</coordinates></Point>
+        </Placemark>
+      </Folder>
+      <Folder>
+        <name>Novos postes</name>
+        <Placemark>
+          <name>PN-001</name>
+          <Point><coordinates>-46.6329,-23.5501,0</coordinates></Point>
+        </Placemark>
+        <Placemark>
+          <name>PN-002</name>
+          <Point><coordinates>-46.6327,-23.5499,0</coordinates></Point>
+        </Placemark>
+      </Folder>
+      <Folder>
+        <name>Apoios</name>
+        <Placemark>
+          <name>Ponto sem categoria</name>
+          <Point><coordinates>-46.6325,-23.5497,0</coordinates></Point>
+        </Placemark>
+      </Folder>
+    </Folder>
+  </Document>
+</kml>

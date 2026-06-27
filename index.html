@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Resumo de postes por pasta em arquivos KML e KMZ."
+    />
+    <title>Leitor de Postes KML/KMZ</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script
+      src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"
+      defer
+    ></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Início">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" role="img">
+            <path d="M16 3 7.5 7.7v8.6L16 21l8.5-4.7V7.7L16 3Z" />
+            <path d="M16 21v8M11.5 29h9" />
+            <circle cx="16" cy="11.5" r="2.3" />
+          </svg>
+        </span>
+        <span>Poste<span class="brand-accent">Scan</span></span>
+      </a>
+      <span class="privacy-pill">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M10 2.2 4.2 4.4v4.9c0 3.7 2.4 7 5.8 8.5 3.4-1.5 5.8-4.8 5.8-8.5V4.4L10 2.2Z" />
+          <path d="m7.4 9.9 1.7 1.7 3.6-3.8" />
+        </svg>
+        Processamento local e seguro
+      </span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">ANÁLISE DE INFRAESTRUTURA</p>
+        <h1>Seus postes, <span>contados em segundos.</span></h1>
+        <p class="hero-copy">
+          Envie um arquivo KML ou KMZ para identificar postes existentes,
+          novos e visualizar o resumo completo de cada pasta.
+        </p>
+      </section>
+
+      <section class="upload-card" aria-labelledby="upload-title">
+        <div
+          id="drop-zone"
+          class="drop-zone"
+          role="button"
+          tabindex="0"
+          aria-describedby="file-help"
+        >
+          <input
+            id="file-input"
+            type="file"
+            accept=".kml,.kmz,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz"
+            hidden
+          />
+          <div class="upload-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32">
+              <path d="M9 22.5H7.7a5.2 5.2 0 0 1-.6-10.4A7.8 7.8 0 0 1 22 9.7a6.4 6.4 0 0 1 2.1 12.4H23" />
+              <path d="M16 26V13m0 0-4.3 4.4M16 13l4.3 4.4" />
+            </svg>
+          </div>
+          <h2 id="upload-title">Arraste seu arquivo aqui</h2>
+          <p>ou clique para selecionar no computador</p>
+          <span id="file-help" class="file-types">KML ou KMZ • até 100 MB</span>
+        </div>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+      </section>
+
+      <section id="results" class="results" hidden>
+        <div class="results-heading">
+          <div>
+            <p class="eyebrow">RESULTADO DA LEITURA</p>
+            <h2>Resumo do arquivo</h2>
+            <p id="file-summary" class="file-summary"></p>
+          </div>
+          <div class="result-actions">
+            <button id="new-file-button" class="button button-secondary" type="button">
+              Ler outro arquivo
+            </button>
+            <button id="export-button" class="button button-primary" type="button">
+              Exportar CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="summary-grid" aria-label="Totais de postes">
+          <article class="summary-card existing">
+            <span class="summary-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3 6 6.3v6L12 15l6-2.7v-6L12 3Z" />
+                <path d="M12 15v6m-3 0h6" />
+              </svg>
+            </span>
+            <div>
+              <p>Postes existentes</p>
+              <strong id="existing-count">0</strong>
+            </div>
+          </article>
+          <article class="summary-card new">
+            <span class="summary-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3 6 6.3v6L12 15l6-2.7v-6L12 3Z" />
+                <path d="M12 15v6m-3 0h6M19 16v5m-2.5-2.5h5" />
+              </svg>
+            </span>
+            <div>
+              <p>Novos postes</p>
+              <strong id="new-count">0</strong>
+            </div>
+          </article>
+          <article class="summary-card unclassified">
+            <span class="summary-icon" aria-hidden="true">?</span>
+            <div>
+              <p>Não classificados</p>
+              <strong id="unclassified-count">0</strong>
+            </div>
+          </article>
+          <article class="summary-card total">
+            <span class="summary-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M5 20h14M7 20V8m5 12V4m5 16V11" />
+              </svg>
+            </span>
+            <div>
+              <p>Total geral</p>
+              <strong id="total-count">0</strong>
+            </div>
+          </article>
+        </div>
+
+        <div id="classification-note" class="classification-note" hidden></div>
+
+        <section class="table-card" aria-labelledby="folders-title">
+          <div class="table-toolbar">
+            <div>
+              <h3 id="folders-title">Resumo por pasta</h3>
+              <p id="folders-description">Cada pasta inclui os pontos de suas subpastas.</p>
+            </div>
+            <label class="search-box">
+              <span class="sr-only">Buscar pasta</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="8.5" cy="8.5" r="5.5" />
+                <path d="m13 13 4 4" />
+              </svg>
+              <input id="folder-search" type="search" placeholder="Buscar pasta..." />
+            </label>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Pasta</th>
+                  <th scope="col">Existentes</th>
+                  <th scope="col">Novos</th>
+                  <th scope="col">Não classificados</th>
+                  <th scope="col">Total</th>
+                </tr>
+              </thead>
+              <tbody id="folder-table-body"></tbody>
+            </table>
+          </div>
+          <p id="no-folders" class="empty-table" hidden>Nenhuma pasta encontrada.</p>
+        </section>
+      </section>
+
+      <section class="how-it-works" aria-labelledby="how-title">
+        <p class="eyebrow">SIMPLES E DIRETO</p>
+        <h2 id="how-title">Como funciona</h2>
+        <div class="steps">
+          <article>
+            <span>1</span>
+            <h3>Envie o arquivo</h3>
+            <p>Selecione ou arraste um arquivo KML ou KMZ.</p>
+          </article>
+          <article>
+            <span>2</span>
+            <h3>Leitura automática</h3>
+            <p>Os pontos e a estrutura de pastas são analisados no navegador.</p>
+          </article>
+          <article>
+            <span>3</span>
+            <h3>Confira o resumo</h3>
+            <p>Veja os totais e exporte o resultado por pasta em CSV.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Seus arquivos não são enviados para nenhum servidor.</p>
+    </footer>
+  </body>
+</html>
